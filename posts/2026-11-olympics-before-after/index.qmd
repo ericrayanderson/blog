@@ -4,7 +4,6 @@ description: "dreamRs' Olympic medals app before and after glass_theme(): the on
 date: "2026-11-30"
 categories: [R, Shiny]
 image: after-light.png
-draft: true
 ---
 
 Theme packages usually get shown on apps built to show them off. I wanted to see how shinyglass did on an app someone else wrote, so one of its hosted demos is the [Olympic medals app](https://github.com/dreamRs/shinyapps/tree/main/olympic-medals) from [dreamRs](https://www.dreamrs.fr/). dreamRs publishes a set of example Shiny apps under GPL-3, and this one is small and well put together: two filters, a settings menu, a ggplot bar chart, a reactable table and a download link, all inside one bslib card.
