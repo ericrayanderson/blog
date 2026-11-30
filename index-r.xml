@@ -10,7 +10,266 @@
 <atom:link href="https://ericrayanderson.github.io/blog/index-r.xml" rel="self" type="application/rss+xml"/>
 <description>Notes on R and Shiny by Eric Anderson.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Fri, 20 Nov 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 30 Nov 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Restyling a real Shiny app with shinyglass</title>
+  <dc:creator>Eric Anderson</dc:creator>
+  <link>https://ericrayanderson.github.io/blog/posts/2026-11-olympics-before-after/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p>Theme packages usually get shown on apps built to show them off. I wanted to see how shinyglass did on an app someone else wrote, so one of its hosted demos is the <a href="https://github.com/dreamRs/shinyapps/tree/main/olympic-medals">Olympic medals app</a> from <a href="https://www.dreamrs.fr/">dreamRs</a>. dreamRs publishes a set of example Shiny apps under GPL-3, and this one is small and well put together: two filters, a settings menu, a ggplot bar chart, a reactable table and a download link, all inside one bslib card.</p>
+<p>This post goes through what changed between their version and the <a href="https://ericrayanderson.shinyapps.io/glass-olympics/">live shinyglass version</a>. The changes split into the one line that switches the theme and a list of smaller edits that came after it.</p>
+<section id="before" class="level2">
+<h2 class="anchored" data-anchor-id="before">Before</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://ericrayanderson.github.io/blog/posts/2026-11-olympics-before-after/before.png" class="img-fluid figure-img" alt="The original dreamRs Olympic medals app: a white card over a grey background photo, Olympic rings, two dropdowns, a Settings button, a stacked bar chart of medals by country and a table"></p>
+<figcaption>The original app by dreamRs, from the screenshot in their repository.</figcaption>
+</figure>
+</div>
+<p>This is the screenshot from the dreamRs repository. The original theme is a plain <code>bs_theme()</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1">ui <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fluidPage</span>(</span>
+<span id="cb1-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"R-Olympics"</span>,</span>
+<span id="cb1-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">theme =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bs_theme</span>(</span>
+<span id="cb1-4">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">version =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>,</span>
+<span id="cb1-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">preset =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bootstrap"</span>,</span>
+<span id="cb1-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bg =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#FFFFFF"</span>,</span>
+<span id="cb1-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fg =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#000000"</span>,</span>
+<span id="cb1-8">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">primary =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#E3E3E3"</span>,</span>
+<span id="cb1-9">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">secondary =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#000000"</span>,</span>
+<span id="cb1-10">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">base_font =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Maven Pro"</span></span>
+<span id="cb1-11">  ),</span>
+<span id="cb1-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">setBackgroundImage</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">src =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pic2.jpg"</span>),</span>
+<span id="cb1-13">  ...</span>
+<span id="cb1-14">)</span></code></pre></div></div>
+<p>A small thing you can see in the screenshot: <code>base_font = "Maven Pro"</code> names the font but doesn’t load it, so on a machine without Maven Pro installed the browser falls back to its default serif. That’s why the title and table are in a serif face. <code>bslib::font_google("Maven Pro")</code> would fetch it.</p>
+</section>
+<section id="the-one-line" class="level2">
+<h2 class="anchored" data-anchor-id="the-one-line">The one line</h2>
+<p>The theme change itself is one line. <code>glass_theme()</code> returns a <code>bs_theme()</code>, so it goes in the same slot:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">ui <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fluidPage</span>(</span>
+<span id="cb2-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"R-Olympics"</span>,</span>
+<span id="cb2-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">theme =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">glass_theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">preset =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"auto"</span>),</span>
+<span id="cb2-4">  ...</span>
+<span id="cb2-5">)</span></code></pre></div></div>
+<p><code>preset = "auto"</code> follows the visitor’s light or dark setting. The card, the buttons and the inputs pick up the glass surfaces from this alone, because they are standard Bootstrap and bslib components. shinyglass also has rules for reactable tables and Virtual Select menus, since both show up in a lot of Shiny apps. The demo gets the preset from an environment variable so the screenshot script can force light or dark, but that’s the only difference.</p>
+</section>
+<section id="after" class="level2">
+<h2 class="anchored" data-anchor-id="after">After</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://ericrayanderson.github.io/blog/posts/2026-11-olympics-before-after/after-light.png" class="img-fluid figure-img" alt="The same app with shinyglass in light mode: a translucent glass card over a soft pastel background, a lighter settings button, a smaller chart and a glass table with pagination"></p>
+<figcaption>The shinyglass version in light mode.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="https://ericrayanderson.github.io/blog/posts/2026-11-olympics-before-after/after-dark.png" class="img-fluid figure-img" alt="The same app with shinyglass in dark mode: a dark glass card over a dark blue and purple background"></p>
+<figcaption>The shinyglass version in dark mode.</figcaption>
+</figure>
+</div>
+</section>
+<section id="what-else-changed" class="level2">
+<h2 class="anchored" data-anchor-id="what-else-changed">What else changed</h2>
+<p>I diffed dreamRs’ <code>app.R</code> and <code>R/visualisation.R</code> against the shinyglass copy (<code>inst/shinyapps/olympic-medals/app-glass.R</code> in the shinyglass repo). Apart from the theme line, most of the edits fall into a few groups.</p>
+<section id="hard-coded-colors-came-out" class="level3">
+<h3 class="anchored" data-anchor-id="hard-coded-colors-came-out">Hard-coded colors came out</h3>
+<p>The original Settings button had <code>style = "color: black; background-color: white; border-color: black"</code>, the icons had <code>color: black</code>, and the links had <code>color: blue</code>. Those are fine on a white page and wrong in dark mode, where you end up with a black icon on a dark card. The glass version deletes those inline styles and lets the theme color them. The medal colors (gold <code>#9F8F5E</code>, silver <code>#969696</code>, bronze <code>#996B4F</code>) stayed, because they mean something and read fine on both backgrounds.</p>
+</section>
+<section id="the-background-photo-went-away" class="level3">
+<h3 class="anchored" data-anchor-id="the-background-photo-went-away">The background photo went away</h3>
+<p><code>setBackgroundImage("pic2.jpg")</code> puts a grey photo behind the page. shinyglass draws its own page background so the glass has something soft to blur, so the call was removed. You can keep a photo if you want one. <code>glass_theme(wallpaper = ...)</code> takes an image and puts it behind a blur and a light wash so text still has enough contrast.</p>
+</section>
+<section id="the-plot-needed-to-be-told-about-the-theme" class="level3">
+<h3 class="anchored" data-anchor-id="the-plot-needed-to-be-told-about-the-theme">The plot needed to be told about the theme</h3>
+<p>A ggplot rendered by <code>renderPlot()</code> is a PNG with a white background, which looks like a sheet of paper stuck on the glass. The glass version passes <code>bg = "transparent"</code> to <code>renderPlot()</code> and adds <code>shinyglass::theme_glass(input = input)</code> to the plot so the axis text and grid lines match the current light or dark preset:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">output<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>graph <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">renderPlot</span>(</span>
+<span id="cb3-2">  {</span>
+<span id="cb3-3">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">visualisation_medal</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data_in</span>(), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">input =</span> input)</span>
+<span id="cb3-4">  },</span>
+<span id="cb3-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">height =</span> hght,</span>
+<span id="cb3-6">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">res =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">96</span>,</span>
+<span id="cb3-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bg =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"transparent"</span></span>
+<span id="cb3-8">)</span></code></pre></div></div>
+<p>Inside <code>visualisation_medal()</code>, the plot starts from <code>theme_minimal(base_size = 11)</code>, then <code>theme_glass()</code> goes on top. The original also had a colored markdown subtitle through <code>ggtext::element_markdown()</code>. The glass version uses a plain subtitle wrapped at 32 characters, which also drops the ggtext dependency, and it drops the plot title because the page already has the same heading above it.</p>
+</section>
+<section id="dropdowns-had-to-escape-the-card" class="level3">
+<h3 class="anchored" data-anchor-id="dropdowns-had-to-escape-the-card">Dropdowns had to escape the card</h3>
+<p>Glass cards clip their contents (<code>overflow: hidden</code>) so the rounded corners and blur stay clean. That also clips any dropdown that opens inside the card. The demo tells <code>shinyWidgets::virtualSelectInput()</code> to render its menu on <code>&lt;body&gt;</code> instead:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">virtualSelectInput</span>(</span>
+<span id="cb4-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">inputId =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"discipline"</span>,</span>
+<span id="cb4-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Select discipline:"</span>,</span>
+<span id="cb4-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">choices =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unique</span>(medals_summer<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>discipline_title),</span>
+<span id="cb4-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">multiple =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>,</span>
+<span id="cb4-6">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"100%"</span>,</span>
+<span id="cb4-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bottom"</span>,</span>
+<span id="cb4-8">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">dropboxWrapper =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"body"</span>,</span>
+<span id="cb4-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">zIndex =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1080</span></span>
+<span id="cb4-10">)</span></code></pre></div></div>
+<p>shinyglass’s JavaScript now sets <code>dropboxWrapper = "body"</code> on virtual selects by default, so in a current app you only need this if you want to be explicit.</p>
+</section>
+<section id="layout-for-narrow-screens" class="level3">
+<h3 class="anchored" data-anchor-id="layout-for-narrow-screens">Layout for narrow screens</h3>
+<p>The original used <code>column(width = 8, offset = 2)</code> for the whole card, which leaves wide side margins on a laptop. The glass version uses a full-width container capped at 960px, gives the filter columns <code>width = 12</code> with <code>col-md-5</code> so they stack on small screens, wraps the reactable in a horizontally scrolling <code>div</code>, and caps the plot height at 900px. The table also got <code>compact = TRUE</code>, a sticky country column and shorter headers (“Country” and “Total”). A short block of CSS in <code>tags$head()</code> handles the rest, mostly keeping the plot image and table inside the card.</p>
+</section>
+<section id="two-leftovers-from-the-original" class="level3">
+<h3 class="anchored" data-anchor-id="two-leftovers-from-the-original">Two leftovers from the original</h3>
+<p>The favicon pointed at <code>rings.png</code>, but the file in <code>www/</code> is <code>rings.jpg</code>, so both shinyglass copies of the app point at <code>rings.jpg</code>. <code>library("shinydashboard")</code> was loaded but not used, and it’s gone from the glass version.</p>
+</section>
+</section>
+<section id="what-i-havent-fixed" class="level2">
+<h2 class="anchored" data-anchor-id="what-i-havent-fixed">What I haven’t fixed</h2>
+<p>Look at the dark screenshot and you’ll see the Olympic rings sitting in a white box. The logo is a JPEG with a white background, and no theme can make that transparent. A PNG with transparency would fix it. The two dropdown fields are also still white in that dark screenshot. The Virtual Select library draws them, not Bootstrap, so they need their own CSS rules for dark mode.</p>
+</section>
+<section id="checking-your-own-app" class="level2">
+<h2 class="anchored" data-anchor-id="checking-your-own-app">Checking your own app</h2>
+<p>If you try <code>glass_theme()</code> on an app you already have, these are the things this one ran into:</p>
+<ul>
+<li>Search for <code>style =</code> and inline colors. Anything that sets black, white or a hex color directly will be wrong in one of the two modes. Let the theme handle it or use Bootstrap classes.</li>
+<li>Add <code>bg = "transparent"</code> to <code>renderPlot()</code> and put <code>theme_glass(input = input)</code> on ggplots. For base graphics, <code>glass_plot_colors(input = input)</code> gives you the ink and fill colors.</li>
+<li>Open every dropdown, popover and date picker inside a card. If one gets cut off at the card edge, it needs to render on <code>&lt;body&gt;</code>.</li>
+<li>Look at logos and images in dark mode. White JPEG backgrounds show up straight away.</li>
+<li>Check that the fonts you name are actually loaded. shinyglass sets its own font stack, so a <code>base_font</code> from your old theme no longer applies.</li>
+<li>Try it at phone width. shinyglass handles the touch sizes and keeps pages from scrolling sideways, but your own column widths still decide whether filters stack or squeeze.</li>
+<li>Turn on reduced motion and reduced transparency in your OS settings and look again. The app should still be readable with solid fills and no animation.</li>
+</ul>
+<p>The live demo is at <a href="https://ericrayanderson.shinyapps.io/glass-olympics/" class="uri">https://ericrayanderson.shinyapps.io/glass-olympics/</a>. It can take a few seconds to wake up. On a desktop, the Phone view button shows it in a phone-sized frame. The full source is in the <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/shinyapps/olympic-medals">shinyglass repository</a>, next to the original dreamRs files, and the package docs are at <a href="https://ericrayanderson.github.io/shinyglass/" class="uri">https://ericrayanderson.github.io/shinyglass/</a>. Thanks to dreamRs for publishing these apps under an open license. It made this kind of comparison easy to do.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>R</category>
+  <category>Shiny</category>
+  <guid>https://ericrayanderson.github.io/blog/posts/2026-11-olympics-before-after/</guid>
+  <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://ericrayanderson.github.io/blog/posts/2026-11-olympics-before-after/after-light.png" medium="image" type="image/png" height="145" width="144"/>
+</item>
 <item>
   <title>How shinyglass gets the glass look in Shiny</title>
   <dc:creator>Eric Anderson</dc:creator>
